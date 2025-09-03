@@ -1,35 +1,52 @@
-import { useState } from 'react';
-import { HospitalProvider } from './context/HospitalContext';
-import Sidebar from './components/Layout/Sidebar';
-import Header from './components/Layout/Header';
-import Dashboard from './components/Dashboard/Dashboard';
-import PatientList from './components/Patients/PatientList';
-import AmbulanceTracking from './components/Ambulance/AmbulanceTracking';
-import BedManagement from './components/Beds/BedManagement';
-import EmergencyCenter from './components/Emergency/EmergencyCenter';
-import CommunicationCenter from './components/Communication/CommunicationCenter';
-import Settings from './components/Settings/Settings';
-import Login from './components/login/Login';
+import { useState, useEffect } from "react";
+import { HospitalProvider } from "./context/HospitalContext";
+import Sidebar from "./components/Layout/Sidebar";
+import Header from "./components/Layout/Header";
+import Dashboard from "./components/Dashboard/Dashboard";
+import PatientList from "./components/Patients/PatientList";
+import AmbulanceTracking from "./components/Ambulance/AmbulanceTracking";
+import BedManagement from "./components/Beds/BedManagement";
+import EmergencyCenter from "./components/Emergency/EmergencyCenter";
+import CommunicationCenter from "./components/Communication/CommunicationCenter";
+import Settings from "./components/Settings/Settings";
+import Login from "./components/login/Login";
 
 function App() {
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState("dashboard");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const loggedIn = localStorage.getItem("isLoggedIn");
+    if (loggedIn === "true") {
+      setIsLoggedIn(true);
+    }
+  }, []);
+
+  const handleLogin = () => {
+    localStorage.setItem("isLoggedIn", "true"); 
+    setIsLoggedIn(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("isLoggedIn"); 
+    setIsLoggedIn(false);
+  };
 
   const renderActiveComponent = () => {
     switch (activeTab) {
-      case 'dashboard':
+      case "dashboard":
         return <Dashboard />;
-      case 'patients':
+      case "patients":
         return <PatientList />;
-      case 'ambulance':
+      case "ambulance":
         return <AmbulanceTracking />;
-      case 'beds':
+      case "beds":
         return <BedManagement />;
-      case 'emergency':
+      case "emergency":
         return <EmergencyCenter />;
-      case 'communication':
+      case "communication":
         return <CommunicationCenter />;
-      case 'settings':
+      case "settings":
         return <Settings />;
       default:
         return <Dashboard />;
@@ -37,7 +54,7 @@ function App() {
   };
 
   if (!isLoggedIn) {
-    return <Login onLogin={() => setIsLoggedIn(true)} />;
+    return <Login onLogin={handleLogin} />;
   }
 
   return (
@@ -45,11 +62,8 @@ function App() {
       <div className="min-h-screen bg-gray-50 flex">
         <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
         <div className="flex-1 flex flex-col">
-          {/* ✅ Logout function pass */}
-          <Header onLogout={() => setIsLoggedIn(false)} />
-          <main className="flex-1 overflow-auto">
-            {renderActiveComponent()}
-          </main>
+          <Header onLogout={handleLogout} />
+          <main className="flex-1 overflow-auto">{renderActiveComponent()}</main>
         </div>
       </div>
     </HospitalProvider>
