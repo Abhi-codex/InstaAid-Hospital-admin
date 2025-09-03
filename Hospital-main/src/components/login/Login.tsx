@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface LoginProps {
   onLogin: () => void;
@@ -8,11 +8,21 @@ export default function Login({ onLogin }: LoginProps) {
   const [email, setemailname] = useState("");
   const [password, setPassword] = useState("");
 
+  useEffect(() => {
+    const isLoggedIn = localStorage.getItem("isLoggedIn");
+    if (isLoggedIn === "true") {
+      onLogin();
+    }
+  }, [onLogin]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Dummy check (yaha API call bhi kar sakte ho)
-    if (email === "admin@citygeneralhospital.com" && password === "password123") 
-      {
+    if (
+      email === "admin@citygeneralhospital.com" &&
+      password === "password123"
+    ) {
+      localStorage.setItem("isLoggedIn", "true"); 
       onLogin();
     } else {
       alert("Invalid credentials");
@@ -27,7 +37,7 @@ export default function Login({ onLogin }: LoginProps) {
       >
         <h2 className="text-2xl font-bold text-center mb-6">Login</h2>
         <div className="mb-4">
-          <label className="block mb-1 font-medium">email</label>
+          <label className="block mb-1 font-medium">Email</label>
           <input
             type="text"
             value={email}
